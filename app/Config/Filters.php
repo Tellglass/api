@@ -13,7 +13,11 @@ use CodeIgniter\Filters\PageCache;
 use CodeIgniter\Filters\PerformanceMetrics;
 use CodeIgniter\Filters\SecureHeaders;
 use App\Filters\ApiCorsFilter;
+use App\Filters\ApiSecureHeadersFilter;
+use App\Filters\JsonContentTypeFilter;
 use App\Filters\JwtAuthFilter;
+use App\Filters\RateLimitFilter;
+use App\Filters\RequestIdFilter;
 
 class Filters extends BaseFilters
 {
@@ -38,6 +42,10 @@ class Filters extends BaseFilters
         'performance'   => PerformanceMetrics::class,
         'apicors'       => ApiCorsFilter::class,
         'jwtauth'       => JwtAuthFilter::class,
+        'ratelimit'     => RateLimitFilter::class,
+        'jsoncontent'   => JsonContentTypeFilter::class,
+        'apisecure'     => ApiSecureHeadersFilter::class,
+        'requestid'     => RequestIdFilter::class,
     ];
 
     /**
@@ -76,11 +84,13 @@ class Filters extends BaseFilters
      */
     public array $globals = [
         'before' => [
+            'requestid',
             // 'honeypot',
             // 'csrf',
             // 'invalidchars',
         ],
         'after' => [
+            'apisecure',
             // 'honeypot',
             // 'secureheaders',
         ],

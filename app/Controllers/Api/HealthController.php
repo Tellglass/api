@@ -6,11 +6,26 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class HealthController extends BaseApiController
 {
+    /**
+     * Go parity: GET /health → {"status":"ok"}
+     */
     public function health(): ResponseInterface
+    {
+        return $this->jsonOk(['status' => 'ok']);
+    }
+
+    /**
+     * Worker alias: GET /api/v1/health → {"status":"healthy"}
+     * (email-worker accepts healthy|degraded)
+     */
+    public function healthV1(): ResponseInterface
     {
         return $this->jsonOk(['status' => 'healthy']);
     }
 
+    /**
+     * Go parity for success/failure shapes.
+     */
     public function ready(): ResponseInterface
     {
         try {
@@ -19,7 +34,10 @@ class HealthController extends BaseApiController
 
             return $this->jsonOk(['status' => 'ready']);
         } catch (\Throwable $e) {
-            return $this->jsonError(503, 'Database unavailable');
+            return $this->response->setStatusCode(503)->setJSON([
+                'status' => 'not ready',
+                'error'  => 'database unavailable',
+            ]);
         }
     }
 }

@@ -46,8 +46,9 @@ class StatisticsModel extends Model
 
         $byDate = [];
         $since = gmdate('Y-m-d H:i:s', strtotime('-30 days'));
+        $table = $db->prefixTable('submissions');
         $rows = $db->query(
-            "SELECT DATE(created_at) AS d, COUNT(*) AS c FROM submissions WHERE deleted_at IS NULL AND created_at >= ? GROUP BY DATE(created_at)",
+            "SELECT DATE(created_at) AS d, COUNT(*) AS c FROM {$table} WHERE deleted_at IS NULL AND created_at >= ? GROUP BY DATE(created_at)",
             [$since]
         )->getResultArray();
         foreach ($rows as $r) {
@@ -79,8 +80,9 @@ class StatisticsModel extends Model
      */
     private function groupCount(string $column, string $nullLabel = 'unknown'): array
     {
+        $table = $this->db->prefixTable('submissions');
         $rows = $this->db->query(
-            "SELECT COALESCE({$column}, ?) AS k, COUNT(*) AS c FROM submissions WHERE deleted_at IS NULL GROUP BY COALESCE({$column}, ?)",
+            "SELECT COALESCE({$column}, ?) AS k, COUNT(*) AS c FROM {$table} WHERE deleted_at IS NULL GROUP BY COALESCE({$column}, ?)",
             [$nullLabel, $nullLabel]
         )->getResultArray();
 

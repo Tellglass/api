@@ -13,8 +13,9 @@ class JwtService
 
     public function __construct(?string $secret = null, ?int $ttlSeconds = null)
     {
+        $config = config('TellglassApi');
         $this->secret     = $secret ?? (string) env('JWT_SECRET', env('encryption.key', 'tellglass-dev-secret-change-me'));
-        $this->ttlSeconds = $ttlSeconds ?? (int) env('JWT_TTL', 86400);
+        $this->ttlSeconds = $ttlSeconds ?? (int) ($config->jwtTtl ?? 604800);
     }
 
     /**

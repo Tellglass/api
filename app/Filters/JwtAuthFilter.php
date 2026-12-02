@@ -3,6 +3,7 @@
 namespace App\Filters;
 
 use App\Libraries\JwtService;
+use App\Models\ApiTokenModel;
 use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -27,12 +28,28 @@ class JwtAuthFilter implements FilterInterface
             return $this->deny(401, 'Invalid token claims');
         }
 
+        // If a matching api_tokens row exists and is revoked/expired, reject.
+        // Tokens issued before this tracking still validate via JWT signature alone.
+        $tokenModel = model(ApiTokenModel::class);
+        $stored     = $tokenModel->where('token_hash', hash('sha256', $token))->first();
+        if (is_array($stored)) {
+            if ((int) ($stored['revoked'] ?? 0) === 1) {
+                return $this->deny(401, 'Token has been revoked');
+            }
+            if (! empty($stored['expires_at']) && strtotime($stored['expires_at'] . ' UTC') < time()) {
+                return $this->deny(401, 'Invalid or expired token');
+            }
+            $tokenModel->touchLastUsed((string) $stored['id']);
+        }
+
         if ($arguments !== null && $arguments !== []) {
             $role = (string) $claims['role'];
             if (! in_array($role, $arguments, true)) {
                 return $this->deny(403, 'Insufficient permissions');
             }
         }
+
+        service('currentUser')->fill($claims, $token);
 
         return null;
     }

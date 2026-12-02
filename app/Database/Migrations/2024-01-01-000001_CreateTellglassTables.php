@@ -47,6 +47,7 @@ class CreateTellglassTables extends Migration
         $this->forge->addKey('id', true);
         $this->forge->addKey('user_id');
         $this->forge->addKey('token_hash');
+        $this->forge->addForeignKey('user_id', 'users', 'id', 'CASCADE', 'CASCADE');
         $this->forge->createTable('api_tokens', true);
 
         $this->forge->addField([

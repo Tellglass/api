@@ -102,10 +102,11 @@ class SubmissionsController extends BaseApiController
 
     public function leaderboard(): ResponseInterface
     {
-        $db = db_connect();
-        $rows = $db->query(
+        $db    = db_connect();
+        $table = $db->prefixTable('submissions');
+        $rows  = $db->query(
             "SELECT submitter_nickname AS nickname, COUNT(*) AS submission_count
-             FROM submissions
+             FROM {$table}
              WHERE deleted_at IS NULL AND submitter_nickname IS NOT NULL AND submitter_nickname != ''
              GROUP BY submitter_nickname
              ORDER BY submission_count DESC

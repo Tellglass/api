@@ -14,12 +14,14 @@ $routes->get('/', static function () {
 $routes->get('health', 'Api\HealthController::health');
 $routes->get('ready', 'Api\HealthController::ready');
 
-$routes->group('api/v1', ['filter' => 'apicors'], static function (RouteCollection $routes) {
+$routes->group('api/v1', [
+    'filter' => ['apicors', 'requestid', 'apisecure', 'ratelimit', 'jsoncontent'],
+], static function (RouteCollection $routes) {
     $routes->options('(:any)', static function () {
         return service('response')->setStatusCode(204);
     });
 
-    $routes->get('health', 'Api\HealthController::health');
+    $routes->get('health', 'Api\HealthController::healthV1');
 
     $routes->post('auth/register', 'Api\AuthController::register');
     $routes->post('auth/login', 'Api\AuthController::login');

@@ -4,6 +4,7 @@ namespace App\Controllers\Api;
 
 use App\Libraries\JwtService;
 use App\Libraries\Uuid;
+use App\Models\ApiTokenModel;
 use App\Models\UserModel;
 use CodeIgniter\HTTP\ResponseInterface;
 
@@ -97,6 +98,16 @@ class AuthController extends BaseApiController
             'last_login_at' => gmdate('Y-m-d H:i:s'),
             'updated_at'    => gmdate('Y-m-d H:i:s'),
         ]);
+
+        // Persist token hash (Go sqlc CreateAPIToken; unused by Go HTTP handlers).
+        $expiresAt = gmdate('Y-m-d H:i:s', strtotime($issued['expires_at']) ?: (time() + 604800));
+        model(ApiTokenModel::class)->createForLogin(
+            (string) $user['id'],
+            $issued['token'],
+            $expiresAt,
+            $this->request->getUserAgent()->getAgentString() ?: null,
+            $this->request->getIPAddress() ?: null
+        );
 
         return $this->jsonOk([
             'token'      => $issued['token'],
