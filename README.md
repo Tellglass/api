@@ -1,6 +1,6 @@
 # Tellglass API
 
-CodeIgniter 4 + SQLite (local) / MariaDB (production) submission API.
+CodeIgniter 4 + MySQL/MariaDB submission API.
 
 Replaces the Sting9 Go API (`api.sting9.org`). Contract: [OPTION_B_CI4.md](../OPTION_B_CI4.md).
 
@@ -36,17 +36,32 @@ Replaces the Sting9 Go API (`api.sting9.org`). Contract: [OPTION_B_CI4.md](../OP
 
 ## Requirements
 
-- PHP 8.2+ with `intl`, `mbstring`, `openssl`, `sqlite3` (local) or `mysqli` (production)
+- PHP 8.2+ with `intl`, `mbstring`, `openssl`, `mysqli`
 - Composer
+- MySQL or MariaDB (`tellglass` database)
 
-## Quick start (local SQLite)
+## Quick start (MySQL)
+
+Create the database/user, then:
 
 ```bash
 composer install
 cp env.example .env
+# edit database.default.* (hostname, username, password)
 php spark key:generate
 php spark migrate
 php spark serve --host localhost --port 8080
+```
+
+Example `.env` database block:
+
+```
+database.default.DBDriver = MySQLi
+database.default.hostname = 127.0.0.1
+database.default.database = tellglass
+database.default.username = tellglass
+database.default.password = secret
+database.default.port = 3306
 ```
 
 Smoke:
@@ -65,26 +80,21 @@ curl http://localhost:8080/api/v1/leaderboard
 vendor/bin/phpunit --filter ApiParityTest
 ```
 
-## Production MariaDB
+## Apache (Windows)
 
-In `.env`:
+Vhosts live in `C:\Tellglass\Apache\conf\extra\httpd-vhosts.conf` (included from `httpd.conf`). There is no `sites-available`.
 
-```
-database.default.DBDriver = MySQLi
-database.default.hostname = 127.0.0.1
-database.default.database = tellglass
-database.default.username = tellglass
-database.default.password = secret
-database.default.port = 3306
-JWT_SECRET = long-random-string
-JWT_TTL = 604800
-RATE_LIMIT_PUBLIC = 10
-RATE_LIMIT_RESEARCHER = 100
-RATE_LIMIT_PARTNER = 1000
-CORS_ALLOWED_ORIGINS = https://tellglass.org
-```
+- Site: `ServerName tellglass.org` → `${SRVROOT}/htdocs/tellglass.org/public`
+- API: `ServerName api.tellglass.org` → `${SRVROOT}/htdocs/api.tellglass.org/public`
 
-Then `php spark migrate`.
+Deploy the CI4 tree so `public/` is that DocumentRoot (`SRVROOT` is `c:/Apache24`). Certs: `conf/tellglass.pem` + `conf/tellglass.key`.
+
+## Cloudflare tunnel
+
+Public traffic uses tunnel **tellglass-webserver** (`https://127.0.0.1`, `noTLSVerify`):
+
+- `tellglass.org`
+- `api.tellglass.org` (DNS CNAME → tunnel, proxied)
 
 ## Attribution
 
